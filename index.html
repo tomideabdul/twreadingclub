@@ -242,7 +242,7 @@ nav a.navjoin:hover{background:var(--accent);color:var(--accent-ink)}
       <a href="#events" data-view="events">Events</a>
       <a href="#reviews" data-view="reviews">Reviews</a>
       <a href="#podcast" data-view="podcast">Podcast &amp; Spaces</a>
-      <a class="navjoin js-join" target="_blank" rel="noopener">Join</a>
+      <a class="navjoin js-join" data-view="register">Join</a>
     </nav>
   </div>
 </header>
@@ -257,7 +257,7 @@ nav a.navjoin:hover{background:var(--accent);color:var(--accent-ink)}
       <h1>A reading club for the stories Africa tells about itself.</h1>
       <p class="lede">One book. One month. Readers across four continents turning the pages together, from Lagos to London, Cape Town to Beijing. Come and read with us.</p>
             <div class="cta">
-        <a class="btn js-join" target="_blank" rel="noopener">Join the club</a>
+        <a class="btn js-join">Join the club</a>
         <a class="btn ghost" href="#library">Browse every book we've read</a>
         <a class="btn ghost" href="#podcast">Hear the podcast</a>
       </div>
@@ -286,7 +286,7 @@ nav a.navjoin:hover{background:var(--accent);color:var(--accent-ink)}
       <div class="stack">
         <p id="joinfee"></p>
         <p>Every month starts with a new African book. Members read at their own pace, talk by text through the weeks, and meet on a call on the last Sunday. Everyone is asked to respect each other's views.</p>
-        <div class="cta"><a class="btn js-join" target="_blank" rel="noopener">Register to join</a></div>
+        <div class="cta"><a class="btn js-join">Register to join</a></div>
       </div>
     </div>
   </section>
@@ -327,6 +327,17 @@ nav a.navjoin:hover{background:var(--accent);color:var(--accent-ink)}
       </div>
     </div>
   </section>
+</div>
+
+<!-- REGISTER -->
+<div id="view-register" data-view="register" hidden>
+  <div class="stack">
+    <p class="eyebrow">Become a member</p>
+    <h1>Join the club.</h1>
+    <p class="lede">Fill in the form below to register.</p>
+    <iframe id="joinform" title="Wildkhard Reading Club registration form" style="width:100%;height:80vh;min-height:620px;border:1px solid var(--line);border-radius:6px;background:#fff"></iframe>
+    <p class="fine">Form not loading? <a id="joinalt" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+  </div>
 </div>
 
 <!-- LIBRARY -->
@@ -555,7 +566,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function link(label,url,cls){var a=el("a",cls||"btn",esc(label));if(url){a.href=url;a.target="_blank";a.rel="noopener"}else{a.setAttribute("aria-disabled","true");a.removeAttribute("href");a.title="Link coming soon";a.textContent=label+" · soon"}return a}
 
 /* Join */
-document.querySelectorAll(".js-join").forEach(function(a){if(CONFIG.joinUrl){a.href=CONFIG.joinUrl}else{a.removeAttribute("href")}});
+document.querySelectorAll(".js-join").forEach(function(a){if(CONFIG.joinUrl){a.href="#register"}else{a.removeAttribute("href")}});
+if(CONFIG.joinUrl)document.getElementById("joinalt").href=CONFIG.joinUrl;
 document.getElementById("jointitle").textContent="Join "+CONFIG.members.now+" readers.";
 document.getElementById("joinfee").textContent="Membership costs "+CONFIG.fee+" a year. Register with the form and we will welcome you into the community.";
 
@@ -666,8 +678,9 @@ function socials(id,obj){var ul=document.getElementById(id);(Array.isArray(obj)?
 socials("podsoc",POD.socials);socials("clubsoc",CLUB);
 
 /* Routing */
-var views=["home","library","events","reviews","podcast","review"];
+var views=["home","library","events","reviews","podcast","review","register"];
 function route(){
+  var jf=document.getElementById("joinform");if(location.hash==="#register"&&CONFIG.joinUrl&&!jf.getAttribute("src"))jf.src=CONFIG.joinUrl+"?embedded=true";
   var h=(location.hash||"#home").slice(1);if(h==="footer")return;var slug="";
   if(h.indexOf("review/")===0){slug=h.slice(7);h="review"}
   if(views.indexOf(h)<0&&h!=="founder"&&h!=="spaces")h="home";
@@ -677,7 +690,7 @@ function route(){
   var nv=v==="review"?"reviews":v;
   document.querySelectorAll("nav a").forEach(function(a){if(a.dataset.view===nv)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(h==="founder"||h==="spaces"){var t=document.getElementById(h);if(t)t.scrollIntoView()}else window.scrollTo(0,0);
-  var titles={home:"Wildkhard Reading Club",library:"The Library",events:"Events",reviews:"Reviews",podcast:"Podcast & Spaces"};if(h!=="review")document.title=(titles[v]||"Wildkhard Reading Club")+(v==="home"?"":" \u00b7 Wildkhard Reading Club");
+  var titles={home:"Wildkhard Reading Club",library:"The Library",events:"Events",reviews:"Reviews",podcast:"Podcast & Spaces",register:"Join"};if(h!=="review")document.title=(titles[v]||"Wildkhard Reading Club")+(v==="home"?"":" \u00b7 Wildkhard Reading Club");
 }
 window.addEventListener("hashchange",route);route();
 })();
